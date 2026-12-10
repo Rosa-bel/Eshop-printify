@@ -19,9 +19,10 @@ return [
     ],
 
     'printify' => [
-        'token' => env('PRINTIFY_API_TOKEN', env('PRINTYFY_API_KEY')),
-        'base_url' => env('PRINTYFY_BASE_URL', 'https://api.printify.com/v1/'),
-        'shop_id' => env('SHOP_ID'),
+        'token' => env('PRINTIFY_API_TOKEN', env('PRINTIFY_API_KEY', env('PRINTYFY_API_KEY'))),
+        'base_url' => env('PRINTIFY_BASE_URL', env('PRINTYFY_BASE_URL', 'https://api.printify.com/v1/')),
+        'shop_id' => env('PRINTIFY_SHOP_ID', env('SHOP_ID')),
+        'currency' => env('PRINTIFY_CURRENCY', 'USD'),
     ],
 
     'resend' => [

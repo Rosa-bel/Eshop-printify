@@ -13,23 +13,40 @@ class PrintifyProductResource extends JsonResource
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
-{
-    $variants = collect($this['variants'])
-        ->where('is_enabled', true)
-        ->where('is_available', true);
+    {
+        $allVariants = collect($this['variants'] ?? []);
+        $variants = $allVariants
+            ->where('is_enabled', true)
+            ->where('is_available', true);
 
-    return [
-        'id' => $this['id'],
-        'title' => $this['title'],
-        'description' => $this['description'],
-        'safety_information' => $this['safety_information'] ?? null,
-        'images' => collect($this['images'])->pluck('src'),
-        'options' => $this['options'],
-        'variants' => $variants->map(fn ($v) => [
-            'id' => $v['id'],
-            'title' => $v['title'],
-            'price' => $v['price'] / 100,
-        ])->values(),
-    ];
-}
+        $images = collect($this['images'] ?? []);
+        $defaultImage = $images->firstWhere('is_default', true);
+        $mainImage = data_get($defaultImage, 'src')
+            ?? data_get($images->first(), 'src');
+        $prices = $variants->pluck('price')->filter(fn ($price) => is_numeric($price));
+        $lowestPrice = $prices->isNotEmpty() ? $prices->min() / 100 : null;
+        $highestPrice = $prices->isNotEmpty() ? $prices->max() / 100 : null;
+
+        return [
+            'id' => $this['id'],
+            'title' => $this['title'],
+            'description' => $this['description'] ?? null,
+            'safety_information' => $this['safety_information'] ?? null,
+            'main_image' => $mainImage,
+            'images' => $images->pluck('src')->filter()->values(),
+            'options' => $this['options'] ?? [],
+            'available' => $variants->isNotEmpty(),
+            'availability' => $variants->isNotEmpty() ? 'in_stock' : 'sold_out',
+            'price' => [
+                'lowest' => $lowestPrice,
+                'highest' => $highestPrice,
+                'currency' => config('services.printify.currency', 'USD'),
+            ],
+            'variants' => $variants->map(fn ($variant) => [
+                'id' => $variant['id'],
+                'title' => $variant['title'] ?? '',
+                'price' => is_numeric($variant['price'] ?? null) ? $variant['price'] / 100 : null,
+            ])->values(),
+        ];
+    }
 }

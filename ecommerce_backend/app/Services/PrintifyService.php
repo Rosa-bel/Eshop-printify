@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use Illuminate\Http\Client\PendingRequest;
@@ -16,18 +17,17 @@ class PrintifyService
             ->timeout(15);
     }
 
-    public function getProducts(): array
+    public function getProducts(int $page = 1, int $limit = 24): array
     {
         $shopId = config('services.printify.shop_id');
 
         if (blank($shopId)) {
-            throw new RuntimeException('Printify shop ID is not configured. Set SHOP_ID in your .env file.');
+            throw new RuntimeException('Printify shop ID is not configured. Set PRINTIFY_SHOP_ID in your .env file.');
         }
 
         return $this->client()
-            ->get("shops/{$shopId}/products.json")
+            ->get("shops/{$shopId}/products.json", ['limit' => $limit, 'page' => $page])
             ->throw()
             ->json();
     }
 }
-

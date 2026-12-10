@@ -1,12 +1,15 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\PrintifyController;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    return redirect()->route('products.index');
+})->name('home');
+
+Route::get('/products', [PrintifyController::class, 'catalog'])->name('products.index');
 
 Route::get('/test/printify/products', [PrintifyController::class, 'getProducts']);
 
@@ -28,7 +31,7 @@ Route::get('/test/printify/shops', function () {
             ->acceptJson()
             ->timeout(15)
             ->get('https://api.printify.com/v1/shops.json');
-    } catch (\Illuminate\Http\Client\ConnectionException) {
+    } catch (ConnectionException) {
         return response()->json([
             'error' => 'Could not connect to Printify. Try again shortly.',
         ], 502);
