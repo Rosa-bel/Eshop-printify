@@ -13,6 +13,15 @@ return new class extends Migration
     {
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('order_id')->constrained()->cascadeOnDelete();
+            $table->string('product_id');
+            $table->string('product_title');
+            $table->string('printify_variant_id');
+            $table->string('variant_title')->default('');
+            $table->string('external_id')->unique();
+            $table->unsignedInteger('quantity');
+            $table->decimal('unit_price', 12, 2);
+            $table->text('image_url')->nullable();
             $table->timestamps();
         });
     }

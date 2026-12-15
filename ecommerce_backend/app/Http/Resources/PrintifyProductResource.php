@@ -27,14 +27,10 @@ class PrintifyProductResource extends JsonResource
         $lowestPrice = $prices->isNotEmpty() ? $prices->min() / 100 : null;
         $highestPrice = $prices->isNotEmpty() ? $prices->max() / 100 : null;
 
-        return [
+        $resource = [
             'id' => $this['id'],
             'title' => $this['title'],
-            'description' => $this['description'] ?? null,
-            'safety_information' => $this['safety_information'] ?? null,
             'main_image' => $mainImage,
-            'images' => $images->pluck('src')->filter()->values(),
-            'options' => $this['options'] ?? [],
             'available' => $variants->isNotEmpty(),
             'availability' => $variants->isNotEmpty() ? 'in_stock' : 'sold_out',
             'price' => [
@@ -42,11 +38,23 @@ class PrintifyProductResource extends JsonResource
                 'highest' => $highestPrice,
                 'currency' => config('services.printify.currency', 'USD'),
             ],
-            'variants' => $variants->map(fn ($variant) => [
-                'id' => $variant['id'],
-                'title' => $variant['title'] ?? '',
-                'price' => is_numeric($variant['price'] ?? null) ? $variant['price'] / 100 : null,
-            ])->values(),
         ];
+
+        if ($request->user()) {
+            $resource += [
+                'description' => $this['description'] ?? null,
+                'images' => $images->pluck('src')->filter()->values(),
+                'options' => $this['options'] ?? [],
+                'variants' => $variants->map(fn ($variant) => [
+                    'id' => $variant['id'],
+                    'title' => $variant['title'] ?? '',
+                    'price' => is_numeric($variant['price'] ?? null) ? $variant['price'] / 100 : null,
+                    'options' => $variant['options'] ?? [],
+                    'sku' => $variant['sku'] ?? null,
+                ])->values(),
+            ];
+        }
+
+        return $resource;
     }
 }

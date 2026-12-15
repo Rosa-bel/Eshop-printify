@@ -23,6 +23,7 @@ return [
         'base_url' => env('PRINTIFY_BASE_URL', env('PRINTYFY_BASE_URL', 'https://api.printify.com/v1/')),
         'shop_id' => env('PRINTIFY_SHOP_ID', env('SHOP_ID')),
         'currency' => env('PRINTIFY_CURRENCY', 'USD'),
+        'dry_run' => filter_var(env('PRINTIFY_DRY_RUN', true), FILTER_VALIDATE_BOOL),
     ],
 
     'resend' => [

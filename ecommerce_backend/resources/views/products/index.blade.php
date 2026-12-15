@@ -47,7 +47,15 @@
 <header>
     <div class="shell topbar">
         <a class="brand" href="{{ route('home') }}">{{ config('app.name', 'Shop') }}</a>
-        <a class="top-link" href="{{ url('/api/products') }}">Product API</a>
+        <nav style="display:flex;align-items:center;gap:18px">
+            @auth
+                <a class="top-link" href="{{ route('cart.index') }}">Cart ({{ count(session('cart', [])) }})</a>
+                <form method="POST" action="{{ route('logout') }}">@csrf<button class="top-link" style="border:0;background:none;cursor:pointer">Log out</button></form>
+            @else
+                <a class="top-link" href="{{ route('login') }}">Log in</a>
+                <a class="top-link" href="{{ route('register') }}">Create account</a>
+            @endauth
+        </nav>
     </div>
 </header>
 
@@ -83,7 +91,7 @@
                         @endunless
                     </div>
                     <div class="details">
-                        <h2 class="title">{{ $product['title'] }}</h2>
+                        <h2 class="title"><a href="{{ route('products.show', $product['id']) }}" style="color:inherit;text-decoration:none">{{ $product['title'] }}</a></h2>
                         @if ($product['price']['lowest'] !== null)
                             @php
                                 $currency = $product['price']['currency'];

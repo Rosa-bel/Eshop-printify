@@ -30,4 +30,32 @@ class PrintifyService
             ->throw()
             ->json();
     }
+
+    public function getProduct(string $productId): array
+    {
+        $shopId = config('services.printify.shop_id');
+
+        if (blank($shopId)) {
+            throw new RuntimeException('Printify shop ID is not configured. Set PRINTIFY_SHOP_ID in your .env file.');
+        }
+
+        return $this->client()
+            ->get("shops/{$shopId}/products/{$productId}.json")
+            ->throw()
+            ->json();
+    }
+
+    public function createOrder(array $payload): array
+    {
+        $shopId = config('services.printify.shop_id');
+
+        if (blank($shopId)) {
+            throw new RuntimeException('Printify shop ID is not configured. Set PRINTIFY_SHOP_ID in your .env file.');
+        }
+
+        return $this->client()
+            ->post("shops/{$shopId}/orders.json", $payload)
+            ->throw()
+            ->json();
+    }
 }

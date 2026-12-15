@@ -1,7 +1,10 @@
 <?php
 
-// app/Models/Payment.php
+namespace App\Models;
+
 use App\Enums\PaymentStatus;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {

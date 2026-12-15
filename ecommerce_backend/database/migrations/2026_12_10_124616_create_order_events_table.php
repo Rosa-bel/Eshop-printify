@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('order_events', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('order_id')->constrained()->cascadeOnDelete();
+            $table->string('type');
+            $table->string('from_status')->nullable();
+            $table->string('to_status')->nullable();
+            $table->json('payload')->nullable();
             $table->timestamps();
         });
     }
