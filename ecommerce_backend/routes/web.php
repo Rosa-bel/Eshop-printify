@@ -34,7 +34,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/cart/{key}', [StorefrontController::class, 'removeFromCart'])->name('cart.remove');
     Route::get('/checkout', [OrderController::class, 'checkoutForm'])->name('checkout.create');
     Route::post('/checkout', [OrderController::class, 'checkout'])->name('checkout.store');
+    Route::post('/orders/{order}/paypal', [OrderController::class, 'payWithPaypal'])->name('orders.paypal.create');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::get('/paypal/return', [OrderController::class, 'paypalReturn'])->name('paypal.return');
+    Route::get('/paypal/cancel', [OrderController::class, 'paypalCancel'])->name('paypal.cancel');
 });
 
 Route::get('/test/printify/products', [PrintifyController::class, 'getProducts']);

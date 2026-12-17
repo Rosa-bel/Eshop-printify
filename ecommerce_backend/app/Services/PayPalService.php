@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Log;
 use Psr\Http\Message\StreamInterface;
+use Srmklive\PayPal\Exceptions\PayPalApiException;
 use Srmklive\PayPal\Services\PayPal as PayPalClient;
 
 class PayPalService
@@ -36,7 +38,17 @@ class PayPalService
      */
     public function captureOrder(string $orderId): array|StreamInterface|string
     {
-        return $this->provider()->capturePaymentOrder($orderId);
+        try {
+            return $this->provider()->capturePaymentOrder($orderId);
+        } catch (PayPalApiException $exception) {
+            Log::error('PayPal captureOrder API error', [
+                'paypal_order_id' => $orderId,
+                'http_status' => $exception->getHttpStatus(),
+                'response' => $exception->getPayPalError(),
+            ]);
+
+            throw $exception;
+        }
     }
 
     /**

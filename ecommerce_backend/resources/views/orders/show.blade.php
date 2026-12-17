@@ -5,7 +5,13 @@
 </style></head><body><header><a href="{{ route('products.index') }}">Continue shopping</a></header><main><section class="panel">
 <h1>Order {{ $order->label }}</h1><p class="muted">Reference {{ $order->external_id }}</p>
 @if (session('status'))<p class="notice">{{ session('status') }}</p>@endif
-<p>Status: <strong>{{ strtoupper($order->status->value) }}</strong></p><p class="notice">Payment is not configured. This order has not been sent to Printify.</p>
+@if (session('payment_error'))<p class="notice">{{ session('payment_error') }}</p>@endif
+<p>Status: <strong>{{ strtoupper($order->status->value) }}</strong></p>
+@if ($order->status->value === 'pending')
+<form method="POST" action="{{ route('orders.paypal.create', $order) }}">@csrf<button type="submit" style="padding:13px 18px;border:0;border-radius:8px;background:#315b45;color:white;font:inherit;font-weight:700;cursor:pointer">Pay with PayPal</button></form>
+@elseif ($order->status->value === 'paid')
+<p class="notice">Payment confirmed. Your order is being processed.</p>
+@endif
 @foreach ($order->items as $item)<div class="item"><div><strong>{{ $item->product_title }}</strong><div class="muted">{{ $item->variant_title }} · Quantity {{ $item->quantity }}</div></div><div>{{ $order->currency }} {{ number_format((float) $item->unit_price * $item->quantity, 2) }}</div></div>@endforeach
 <p class="muted">Shipping and tax are currently recorded as zero.</p><p class="total">Total: {{ $order->currency }} {{ number_format((float) $order->total, 2) }}</p>
 </section></main></body></html>
